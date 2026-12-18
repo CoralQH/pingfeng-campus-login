@@ -1,0 +1,18 @@
+﻿屏峰校园网自动登录系统  V1.0  /  源码编译
+无需额外的 NuGet 包。在 64 位 Windows 的 PowerShell 中进入本目录，使用 .NET Framework 4.8 自带的 C# 编译器。
+
+& "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 /r:System.Web.dll /r:System.Security.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:Microsoft.CSharp.dll /r:System.Xml.dll /win32icon:App.ico /out:Pingfeng.exe Network.cs Service.cs Settings.cs
+
+Network.cs     识别本机连接，校验校园网页面，按需认证
+Service.cs     管理本机任务、安装文件和 Windows 加密凭据
+Settings.cs    图形设置界面和密码可见性
+App.ico        程序图标
+
+可选的只读检查。下列命令不会注册任务或提交登录。
+在本机只有一条候选网络连接时，使用 --check 检查外网和校园网模板。多个候选连接请使用图形界面。“--validate-task”只在内存中检查任务定义。
+$p = Start-Process -FilePath .\Pingfeng.exe -ArgumentList '--check' -WindowStyle Hidden -PassThru -Wait
+$p.ExitCode
+$p = Start-Process -FilePath .\Pingfeng.exe -ArgumentList '--validate-task' -WindowStyle Hidden -PassThru -Wait
+$p.ExitCode
+
+--check 的 0 表示网络已通且模板匹配，1 表示识别到待登录页。其他检测代码见 Network.cs 中的 Explain。--validate-task 的 0 表示定义通过内部检查。
